@@ -1,9 +1,12 @@
 #include <iostream>
+#include <vector>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_log.h>
 
 //custom includes
-#include <src/blocks.hh>
+#include <blocks.hh>
+#include <world.hh>
+#include <GameInfo.hh>
 
 int main(int argc, char *argv[]) {
     bool _running = true;
@@ -20,8 +23,7 @@ int main(int argc, char *argv[]) {
     }
 
     SDL_Event _event;
-
-    SDL_Rect _rect;
+    Game _GInfo;
 
     SDL_LogSetAllPriority(SDL_LOG_PRIORITY_DEBUG);
     // SDL_LogSetPriority(SDL_LOG_CATEGORY_RENDER, SDL_LOG_PRIORITY_VERBOSE);
@@ -34,9 +36,29 @@ int main(int argc, char *argv[]) {
     float _TCWidth, _TCHeight; //use uint for no negative numbers
     uint16_t _LTCWidth, _LTCHeight; // last screen size
     float _TilesX, _TilesY;
-    //_TCWidth or _TCHeight mean: _TileCurrent-, -Width, -Height
 
-    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "starting E-Factory");
+    std::string build;
+
+    //_TCWidth or _TCHeight mean: _TileCurrent-, -Width, -Height
+    std::vector<SDL_FPoint> _GRectPoint;
+    _GRectPoint.reserve((_TCWidth + 1) * (_TCHeight + 1));
+
+    //setting the version and release type
+    _GInfo.Game_setGameMode(GAME_MODE_ALPHA);
+
+    //setting the game Devs
+    _GInfo.Game_setGameDev("Benson", "Programming");
+    
+    if(_GInfo.Game_getGameMode() == GAME_MODE_DEV) {
+        build == "Dev Build";
+    } else if(_GInfo.Game_getGameMode() == GAME_MODE_ALPHA) {
+        build == "Alpha Build";
+    } else if(_GInfo.Game_getGameMode() == GAME_MODE_BETA) {
+        build == "Beta Build";
+    } else {
+        build == "Realse Build"; //normaly the Terminal is off
+    } SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "starting E-Factory Build: %s-%s", build, _GInfo.Game_getGameVersion());
+
     while(_running) {
         while(SDL_PollEvent(&_event)) {
             switch(_event.type) {
@@ -86,18 +108,7 @@ int main(int argc, char *argv[]) {
         _TilesY =_WHeight;
 
         SDL_RenderClear(_renderer);
-        SDL_SetRenderDrawColor(_renderer, 34, 30, 45, 255); //RGBA = Red, Green, Blue, Alpha
-        for (size_t x = 0; x <= _TCWidth; x++) {
-        _TilesX = x * __TILESIZE;
-        SDL_LogVerbose(SDL_LOG_CATEGORY_RENDER, "drew point at %0.1f/%0.1f", _TilesX, _TilesY);
-            for (size_t y = 0; y <= _TCHeight; y++) {
-                _TilesY = y * __TILESIZE;
-                SDL_LogVerbose(SDL_LOG_CATEGORY_RENDER, "drew point at %0.1f/%0.1f", _TilesX, _TilesY);
-                if (SDL_RenderDrawPointF(_renderer, _TilesX, _TilesY) != 0) {
-                    SDL_LogError(SDL_LOG_CATEGORY_RENDER, "%s", SDL_GetError());
-                }
-            }
-    }
+        // drawGrid(_renderer, _TCWidth, _TCHeight, _TilesX, _TilesY, _GRectPoint);
         SDL_SetRenderDrawColor(_renderer, 30, 129, 45, 255); //RGBA = Red, Green, Blue, Alpha
         //alpha renderer is not used, use "SDL_SetRenderBlenMode" to define how alpha is used
         
