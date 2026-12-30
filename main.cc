@@ -6,21 +6,29 @@
 #include <src/blocks.hh>
 
 int main(int argc, char *argv[]) {
-    SDL_Init(SDL_INIT_VIDEO);
+    bool _running = true;
+    if(SDL_Init(SDL_INIT_VIDEO) != 0) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Error initialising SDL: %s", SDL_GetError());
+        _running = false;
+    }
+    SDL_Window *_window = SDL_CreateWindow("E-Factory", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 800, 600, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE); //creating the window
+    SDL_Renderer *_renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_SOFTWARE); //creating the renderer
 
-    SDL_Window *_window = SDL_CreateWindow("E-Factory", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 800, 600, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
-    SDL_Renderer *_renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_SOFTWARE);
+    if(_window == NULL || _renderer == NULL) { //if 1 of the window or renderer fail, don't start the loop
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Error creating SDL window or renderer: %s", SDL_GetError());
+        _running == false;
+    }
 
     SDL_Event _event;
 
     SDL_Rect _rect;
 
     SDL_LogSetAllPriority(SDL_LOG_PRIORITY_DEBUG);
+    // SDL_LogSetPriority(SDL_LOG_CATEGORY_RENDER, SDL_LOG_PRIORITY_VERBOSE);
 
 
     //idk if it's good to make "char _keyInputs[1024];"
 
-    bool _running = true;
     bool _isFullscreen = false;
     int _WWidth, _WHeight;
     float _TCWidth, _TCHeight; //use uint for no negative numbers
@@ -28,6 +36,7 @@ int main(int argc, char *argv[]) {
     float _TilesX, _TilesY;
     //_TCWidth or _TCHeight mean: _TileCurrent-, -Width, -Height
 
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "starting E-Factory");
     while(_running) {
         while(SDL_PollEvent(&_event)) {
             switch(_event.type) {
@@ -76,18 +85,21 @@ int main(int argc, char *argv[]) {
         _TilesX = _WWidth;
         _TilesY =_WHeight;
 
-        SDL_SetRenderDrawColor(_renderer, 30, 234, 45, 255); //RGBA = Red, Green, Blue, Alpha
-        for(float i = 0; i > _TilesX; i++) { //drawing points, later in World.hh
-            SDL_LogMessage(SDL_LOG_CATEGORY_VIDEO, SDL_LOG_PRIORITY_VERBOSE, "drawing at point %f.2 / %f.2", _TilesX, _TilesY);
-            if (SDL_RenderDrawPointF(_renderer, _TilesX, _TilesY) != 0) SDL_LogMessage(SDL_LOG_CATEGORY_ERROR, SDL_LOG_PRIORITY_ERROR, SDL_GetError());
-            _TilesX = _TilesX - __TILESIZE;
-            for(size_t i = 0; i < _TilesY; i++) {
-                
-            }
-        }
-        SDL_SetRenderDrawColor(_renderer, 30, 10, 45, 255); //RGBA = Red, Green, Blue, Alpha
-        //alpha renderer is not used, use "SDL_SetRenderBlenMode" to define how alpha is used
         SDL_RenderClear(_renderer);
+        SDL_SetRenderDrawColor(_renderer, 34, 30, 45, 255); //RGBA = Red, Green, Blue, Alpha
+        for (size_t x = 0; x <= _TCWidth; x++) {
+        _TilesX = x * __TILESIZE;
+        SDL_LogVerbose(SDL_LOG_CATEGORY_RENDER, "drew point at %0.1f/%0.1f", _TilesX, _TilesY);
+            for (size_t y = 0; y <= _TCHeight; y++) {
+                _TilesY = y * __TILESIZE;
+                SDL_LogVerbose(SDL_LOG_CATEGORY_RENDER, "drew point at %0.1f/%0.1f", _TilesX, _TilesY);
+                if (SDL_RenderDrawPointF(_renderer, _TilesX, _TilesY) != 0) {
+                    SDL_LogError(SDL_LOG_CATEGORY_RENDER, "%s", SDL_GetError());
+                }
+            }
+    }
+        SDL_SetRenderDrawColor(_renderer, 30, 129, 45, 255); //RGBA = Red, Green, Blue, Alpha
+        //alpha renderer is not used, use "SDL_SetRenderBlenMode" to define how alpha is used
         
 
         SDL_RenderPresent(_renderer);

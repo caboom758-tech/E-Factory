@@ -1,1 +1,1 @@
-#define __TILESIZE 20
+#define __TILESIZE 40
