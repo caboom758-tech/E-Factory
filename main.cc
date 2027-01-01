@@ -19,14 +19,14 @@ int main(int argc, char *argv[]) {
 
     if(_window == NULL || _renderer == NULL) { //if 1 of the window or renderer fail, don't start the loop
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Error creating SDL window or renderer: %s", SDL_GetError());
-        _running == false;
+        _running = false;
     }
 
     SDL_Event _event;
     Game _GInfo;
 
     SDL_LogSetAllPriority(SDL_LOG_PRIORITY_DEBUG);
-    // SDL_LogSetPriority(SDL_LOG_CATEGORY_RENDER, SDL_LOG_PRIORITY_VERBOSE);
+    SDL_LogSetPriority(SDL_LOG_CATEGORY_RENDER, SDL_LOG_PRIORITY_VERBOSE);
 
 
     //idk if it's good to make "char _keyInputs[1024];"
@@ -44,20 +44,12 @@ int main(int argc, char *argv[]) {
     _GRectPoint.reserve((_TCWidth + 1) * (_TCHeight + 1));
 
     //setting the version and release type
-    _GInfo.Game_setGameMode(GAME_MODE_ALPHA);
+    _GInfo.Game_setGameMode(GAME_MODE_DEV);
 
     //setting the game Devs
     _GInfo.Game_setGameDev("Benson", "Programming");
     
-    if(_GInfo.Game_getGameMode() == GAME_MODE_DEV) {
-        build == "Dev Build";
-    } else if(_GInfo.Game_getGameMode() == GAME_MODE_ALPHA) {
-        build == "Alpha Build";
-    } else if(_GInfo.Game_getGameMode() == GAME_MODE_BETA) {
-        build == "Beta Build";
-    } else {
-        build == "Realse Build"; //normaly the Terminal is off
-    } SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "starting E-Factory Build: %s-%s", build, _GInfo.Game_getGameVersion());
+     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "starting E-Factory Build: %s-%s", _GInfo.Game_getGameModeA().c_str(), _GInfo.Game_getGameVersion().c_str());
 
     while(_running) {
         while(SDL_PollEvent(&_event)) {
@@ -109,8 +101,10 @@ int main(int argc, char *argv[]) {
 
         SDL_RenderClear(_renderer);
         // drawGrid(_renderer, _TCWidth, _TCHeight, _TilesX, _TilesY, _GRectPoint);
-        SDL_SetRenderDrawColor(_renderer, 30, 129, 45, 255); //RGBA = Red, Green, Blue, Alpha
         //alpha renderer is not used, use "SDL_SetRenderBlenMode" to define how alpha is used
+        drawWorld(_renderer, _TCWidth, _TCHeight, _TilesX, _TilesY, _GRectPoint);
+        //changinc backround color
+        SDL_SetRenderDrawColor(_renderer, 30, 129, 45, 255); //RGBA = Red, Green, Blue, Alpha
         
 
         SDL_RenderPresent(_renderer);

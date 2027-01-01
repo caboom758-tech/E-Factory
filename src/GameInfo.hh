@@ -9,19 +9,20 @@
 #define GAME_MODE_REALEASE 4
 
 //Game Version
-#define GAME_VERSION 0.02
+#define GAME_VERSION "0.0.1"
 
 //Game Developers
-std::map<std::string, std::string> Devs;
+std::vector<std::string, std::string> Devs;
 
 
 class Game {
     private:
         int gameMode;
+        std::string build;
     public:
         //Game_set commands
         void Game_setGameDev(std::string name, std::string workspace) {
-            Devs[name] = workspace;
+            Devs[Devs.size()] = name, workspace;
         } void Game_setGameMode(int _GameMode) { /*GAME_MODE_DEV is for the dev Version
             GAME_MODE_ALPHA is for the Alpha Version
             GAME_MODE_BETA is for the Beta Version
@@ -31,7 +32,18 @@ class Game {
         //Game_get commands
         int Game_getGameMode() {
             return gameMode;
-        } int Game_getGameVersion() {
+        } std::string Game_getGameVersion() {
             return GAME_VERSION;
+        } std::string Game_getGameModeA() {
+            if(Game_getGameMode() == GAME_MODE_DEV) {
+                build = "Dev Build";
+            } else if(Game_getGameMode() == GAME_MODE_ALPHA) {
+                build = "Alpha Build";
+            } else if(Game_getGameMode() == GAME_MODE_BETA) {
+                build = "Beta Build";
+            } else {
+                build = "Realse Build"; //normaly the Terminal is off
+            }
+            return build;
         }
 };

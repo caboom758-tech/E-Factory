@@ -9,9 +9,11 @@ void drawWorld(SDL_Renderer* _renderer, float _TCWidth, float _TCHeight, float _
     for (size_t x = 0; x <= _TCWidth; x++) {
         _TilesX = x * __TILESIZE;
         SDL_LogVerbose(SDL_LOG_CATEGORY_RENDER, "drew point at %0.1f/%0.1f", _TilesX, _TilesY);
+        SDL_RenderDrawPoint(_renderer, _TilesX, _TilesY);
         _GRectPoint.push_back(SDL_FPoint{ _TilesX, _TilesY });
         for (size_t y = 0; y <= _TCHeight; y++) {
             _TilesY = y * __TILESIZE;
+            SDL_RenderDrawPoint(_renderer, _TilesX, _TilesY);
             _GRectPoint.push_back(SDL_FPoint{ _TilesX, _TilesY });
             SDL_LogVerbose(SDL_LOG_CATEGORY_RENDER, "drew point at %0.1f/%0.1f", _TilesX, _TilesY);
             if (SDL_RenderDrawPointF(_renderer, _TilesX, _TilesY) != 0) {
