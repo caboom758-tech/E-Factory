@@ -1,0 +1,27 @@
+// V0.0.1 - The render Update [COMPLETED]
+// DONE: Create SDL2 window
+// DONE: Implement fullscreen
+// DONE: Calculate tile count
+// DONE: Render dot grid
+
+
+// V0.0.2 - World Update
+// TODO: Calculate X and Y coordinates for each tile
+// TODO: Store tile coordinates
+// TODO: Draw horizontal grid lines
+// TODO: Draw vertical grid lines
+
+
+// V0.0.3 - Dev parts Update
+// TODO: Create Dev Cable
+// TODO: Create Butch developer item
+// TODO: Render Dev Cable and Butch in the world
+
+
+// V0.0.4 - Power System Update
+// TODO: Implement power production
+// TODO: Implement power consumption
+// TODO: Calculate total available power
+// TODO: Allow positive and negative power values
+// TODO: Test power overflow with Butch
+// TODO: Test city power output with Butch

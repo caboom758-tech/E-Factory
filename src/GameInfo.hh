@@ -2,6 +2,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 //Release types
 #define GAME_MODE_DEV 1
 #define GAME_MODE_ALPHA 2
@@ -11,18 +12,24 @@
 //Game Version
 #define GAME_VERSION "0.0.1"
 
-//Game Developers
-std::vector<std::string, std::string> Devs;
-
 
 class Game {
     private:
         int gameMode;
         std::string build;
+
+        //Game Developers
+        int gameDevs = 0;
+        struct dev {
+            std::string name;
+            std::string workspace;
+        };
+        std::vector<dev> devs;
     public:
         //Game_set commands
-        void Game_setGameDev(std::string name, std::string workspace) {
-            Devs[Devs.size()] = name, workspace;
+        void Game_setGameDev(std::string _name, std::string _workspace) {
+            devs.push_back({_name, _workspace});
+            gameDevs++;
         } void Game_setGameMode(int _GameMode) { /*GAME_MODE_DEV is for the dev Version
             GAME_MODE_ALPHA is for the Alpha Version
             GAME_MODE_BETA is for the Beta Version

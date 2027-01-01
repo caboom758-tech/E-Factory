@@ -6,6 +6,19 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+trap {
+    $message = $_.Exception.Message
+    Write-Host ""
+    Write-Host "[ERROR] $message" -ForegroundColor Red
+
+    if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber) {
+        Write-Host "[ERROR] build.ps1 line $($_.InvocationInfo.ScriptLineNumber)" -ForegroundColor DarkRed
+    }
+
+    exit 1
+}
+
 $incRoot = Join-Path $PSScriptRoot "src"
 
 if ($Jobs -lt 1) {
@@ -146,24 +159,42 @@ for ($index = 0; $index -lt $sources.Count; $index++) {
         $job = Start-Job -ArgumentList $compiler.Source, $argumentJson -ScriptBlock {
             param($CompilerPath, $ArgumentsJson)
             $CompilerArguments = @(ConvertFrom-Json $ArgumentsJson)
-            & $CompilerPath @CompilerArguments
-            if ($LASTEXITCODE -ne 0) {
-                throw "Compiler exited with code $LASTEXITCODE."
+            $output = @(& $CompilerPath @CompilerArguments 2>&1)
+            $exitCode = $LASTEXITCODE
+            [PSCustomObject]@{
+                ExitCode = $exitCode
+                Output = @($output | ForEach-Object { $_.ToString() })
             }
         }
 
-        $activeJobs = @($activeJobs) + $job
+        $activeJobs = @($activeJobs) + [PSCustomObject]@{
+            Job = $job
+            Source = $source.FullName
+        }
         if ($activeJobs.Count -ge $Jobs -or $index -eq ($sources.Count - 1)) {
-            Wait-Job -Job $activeJobs | Out-Null
-            foreach ($completedJob in $activeJobs) {
-                Receive-Job -Job $completedJob
+            $jobs = @($activeJobs | ForEach-Object { $_.Job })
+            Wait-Job -Job $jobs | Out-Null
+            foreach ($activeJob in $activeJobs) {
+                $completedJob = $activeJob.Job
+                $result = Receive-Job -Job $completedJob
+
                 if ($completedJob.State -ne "Completed") {
                     $failure = $completedJob.ChildJobs[0].JobStateInfo.Reason
-                    Remove-Job -Job $activeJobs
-                    throw "Parallel compilation failed: $failure"
+                    Remove-Job -Job $jobs
+                    throw "Parallel compilation failed for '$($activeJob.Source)': $failure"
+                }
+
+                if ($null -ne $result -and $result.ExitCode -ne 0) {
+                    foreach ($line in $result.Output) {
+                        if ($line) {
+                            Write-Host $line
+                        }
+                    }
+                    Remove-Job -Job $jobs
+                    throw "Compilation failed for '$($activeJob.Source)' (exit code $($result.ExitCode))."
                 }
             }
-            Remove-Job -Job $activeJobs
+            Remove-Job -Job $jobs
             $activeJobs = @()
         }
     }
