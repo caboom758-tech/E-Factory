@@ -105,7 +105,7 @@ int main(int argc, char *argv[]) {
         //alpha renderer is not used, use "SDL_SetRenderBlenMode" to define how alpha is used
         drawWorld(_renderer, _TCWidth, _TCHeight, _TilesX, _TilesY, _GRectPoint);
         //changinc backround color
-        SDL_SetRenderDrawColor(_renderer, 30, 129, 45, 255); //RGBA = Red, Green, Blue, Alpha
+        SDL_SetRenderDrawColor(_renderer, 30, 129, 45, 255); //RGBA = Red, Green, Blue, Alpha, dark green
         
 
         SDL_RenderPresent(_renderer);

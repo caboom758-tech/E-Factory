@@ -1,0 +1,5 @@
+#pragma once
+
+#include <SDL2/SDL_log.h>
+
+#define SDL_LOG_CATEGORY_FILESYSTEM SDL_LOG_CATEGORY_CUSTOM
