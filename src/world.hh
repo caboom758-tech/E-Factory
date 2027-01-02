@@ -35,13 +35,14 @@ void drawWorld(SDL_Renderer* _renderer, float _TCWidth, float _TCHeight, float _
         }
     }
     for (size_t i = 0; i <= (_GRectPoint.size() - 1); i++) {
-        SDL_RenderDrawLine(_renderer, _GRectPoint[i--].x, _GRectPoint[i].y, _GRectPoint[i].x, _GRectPoint[i--].y);
+        SDL_RenderDrawLine(_renderer, _GRectPoint[i - 1].x, _GRectPoint[i].y, _GRectPoint[i].x, _GRectPoint[i - 1].y);
+         SDL_RenderDrawLine(_renderer, _GRectPoint[i].y, _GRectPoint[i - 1].x, _GRectPoint[i - 1].y, _GRectPoint[i].x);
     } for (size_t i = 0; i <= _GRectPoint.size(); i++) {
-        SDL_RenderDrawLine(_renderer, _GRectPoint[i++].y, _GRectPoint[i--].x, _GRectPoint[i--].y, _GRectPoint[i++].x);
+       
     }
     
     if (random) {
         std::cout << _GRectPoint.size() << std::endl;
         random = false;
-    } _GRectPoint.clear();
+    } 
 }

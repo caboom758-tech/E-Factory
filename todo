@@ -6,10 +6,11 @@
 
 
 // V0.0.2 - World Update
+// TODO: make a world datatype
 // TODO: Calculate X and Y coordinates for each tile
 // TODO: Store tile coordinates
 // TODO: Draw horizontal grid lines
-// TODO: Draw vertical grid lines
+// DONE: Draw vertical grid lines
 
 
 // V0.0.3 - Dev parts Update
